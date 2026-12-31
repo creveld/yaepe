@@ -3,7 +3,7 @@ package eamu.ceed.yaepe
 object E {
     fun a(arg4: CharSequence): ByteArray {
         if (arg4.length % 2 != 0) {
-            //throw new d("Trailing nibble detected");
+            throw IllegalArgumentException("Trailing nibble detected")
         }
 
         val v1 = ByteArray(arg4.length / 2)
@@ -32,21 +32,14 @@ object E {
     }
 
     private fun a(arg3: Char): Byte {
-        val v0: Byte
-        if (arg3.toInt() < 48 || arg3.toInt() > 57) {
-            if (arg3.toInt() >= 65 && arg3.toInt() <= 70) {
-                return (arg3.toInt() - 55).toByte()
-            }
-
-            return if (arg3.toInt() >= 97 && arg3.toInt() <= 102) {
-                (arg3.toInt() - 87).toByte()
-            } else 0x00
-
-        } else {
-            v0 = (arg3.toInt() - 48).toByte()
+        return when (arg3.toInt()) {
+            in 48..57 -> (arg3.toInt() - 48).toByte()
+            in 65..70 -> (arg3.toInt() - 55).toByte()
+            in 97..102 -> (arg3.toInt() - 87).toByte()
+            // Silently mapping unknown characters to zero would turn a bad
+            // input into a wrong result; fail loudly instead.
+            else -> throw IllegalArgumentException("Invalid hexadecimal character: $arg3")
         }
-
-        return v0
     }
 }
 

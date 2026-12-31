@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- 카드 모서리에 맞춰 띠를 자르기 위한 클립 -->
+    <clipPath id="cardShape">
+      <rect x="88" y="176" width="336" height="212" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <!-- 평면 단색: 그라디언트·글로우 없음. 밝은 요소는 카드 하나, 액센트는 보라뿐. -->
+  <rect width="512" height="512" rx="112" fill="#131316"/>
+
+  <!-- 카드 + 파동을 한 그룹으로 묶어 정중앙 정렬:
+       조합 바운딩 박스 중심 (277,241)을 타일 중심 (256,256)으로 옮긴 이동값. -->
+  <g transform="translate(-21 15)">
+    <!-- 태그되는 카드: 기울인 오프화이트 실루엣 + 하단 보라 띠 -->
+    <g transform="rotate(-12 256 268)">
+      <rect x="88" y="176" width="336" height="212" rx="28" fill="#F5F4F0"/>
+      <g clip-path="url(#cardShape)">
+        <rect x="88" y="212" width="336" height="28" fill="#8B5CF6"/>
+      </g>
+    </g>
+
+    <!-- 시그니처: 카드 우상단 모서리에서 방출되는 태그 파동 2개.
+         중심을 모서리에 두고 카드 위에 겹쳐 그려 모서리와 붙어 보이게 한다. -->
+    <g fill="none" stroke="#8B5CF6" stroke-linecap="round">
+      <path d="M398 109 A34 34 0 0 1 435 146" stroke-width="20"/>
+      <path d="M395 71 A72 72 0 0 1 473 149" stroke-width="18" opacity="0.85"/>
+    </g>
+  </g>
+</svg>

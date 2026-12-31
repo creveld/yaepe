@@ -48,7 +48,7 @@ class B(arg4: ByteArray) {
             var v3: Int
             v3 = 0
             while (v3 < 24) {
-                v2 = v2 or (v4[a!![v0 * 24 + v3].toInt()].toInt() shl b!![(v0 and 1) * 24 + v3].toInt())
+                v2 = v2 or (v4[a[v0 * 24 + v3].toInt()].toInt() shl b[(v0 and 1) * 24 + v3].toInt())
                 ++v3
             }
 
@@ -107,8 +107,10 @@ class B(arg4: ByteArray) {
     }
 
     companion object {
-        private var a: ByteArray? = null
-        private var b: ByteArray? = null
+        // Assigned exactly once in the init block below; val keeps them
+        // immutable and safe to read from any thread afterwards.
+        private val a: ByteArray
+        private val b: ByteArray
         private val c: IntArray
         private val d: IntArray
         private val e: IntArray

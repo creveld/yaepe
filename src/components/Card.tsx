@@ -1,6 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { Shadow } from 'react-native-shadow-2';
+import { StyleSheet, View } from 'react-native';
 import styled from 'styled-components/native';
 
 import CardFace from './CardFace';
@@ -23,31 +22,23 @@ const Surface = styled.View`
 
 /**
  * Flat, non-interactive card used as a live preview (e.g. on the edit screen).
+ * Depth comes from the hairline and the surface step, not from shadows.
  */
 const Card = ({ card, hint }: CardProps) => {
   const { display, copy } = useCardUid(card.sid);
 
   return (
-    <Shadow
-      containerStyle={styles.container}
-      style={styles.shadow}
-      distance={4}
-      offset={[0, 2]}
-    >
+    <View style={styles.container}>
       <Surface>
         <CardFace card={card} uid={display} hint={hint} onCopyUid={copy} />
       </Surface>
-    </Shadow>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  shadow: {
-    flex: 1,
-    alignSelf: 'stretch',
   },
 });
 

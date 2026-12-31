@@ -60,6 +60,7 @@ jest.mock('./src/modules/Hcef', () => ({
   default: {
     support: true,
     enabled: true,
+    getStatus: jest.fn(() => Promise.resolve({ support: true, enabled: true })),
     enableService: jest.fn(() => Promise.resolve(true)),
     disableService: jest.fn(() => Promise.resolve(true)),
   },

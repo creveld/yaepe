@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Colour sampled from the artwork, so the adaptive icon blends with it. -->
-    <color name="ic_launcher_background">#362B1E</color>
+    <!-- 로고 타일과 같은 색: 어댑티브 아이콘의 배경 레이어 -->
+    <color name="ic_launcher_background">#131316</color>
 </resources>

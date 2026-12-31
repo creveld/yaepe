@@ -1,5 +1,10 @@
 import type { DefaultTheme } from 'styled-components/native';
 
+/**
+ * Monochrome chrome with a single purple accent taken from the app icon.
+ * The accent is used rarely: active badge, switch-on state, focus underline
+ * and activation feedback. Everything else stays on the neutral ramp.
+ */
 export const monochromeLight: DefaultTheme = {
   colors: {
     // Material 3 - Primary (Monochrome Black)
@@ -44,12 +49,17 @@ export const monochromeLight: DefaultTheme = {
     inversePrimary: '#FFFFFF',
 
     // Physical card (always dark)
-    card: '#1A1A1A',
-    cardVariant: '#2C2C2C',
+    card: '#202024',
+    cardVariant: '#2E2E34',
     onCard: '#FFFFFF',
     onCardVariant: 'rgba(255, 255, 255, 0.6)',
 
     disabled: '#9E9E9E',
+
+    // Accent (icon purple) and raised surface for controls
+    accent: '#7C3AED',
+    onAccent: '#FFFFFF',
+    raised: '#F4F4F5',
   },
   elevation: {
     level0: 'transparent',
@@ -105,12 +115,17 @@ export const monochromeDark: DefaultTheme = {
     inversePrimary: '#000000',
 
     // Physical card (always dark)
-    card: '#1A1A1A',
-    cardVariant: '#2C2C2C',
+    card: '#202024',
+    cardVariant: '#2E2E34',
     onCard: '#FFFFFF',
     onCardVariant: 'rgba(255, 255, 255, 0.6)',
 
     disabled: '#616161',
+
+    // Accent (icon purple) and raised surface for controls
+    accent: '#7C3AED',
+    onAccent: '#FFFFFF',
+    raised: '#232325',
   },
   elevation: {
     level0: 'transparent',

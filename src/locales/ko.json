@@ -14,7 +14,8 @@
       "hcef_not_support": "이 기기는 HCE-F를 지원하지 않습니다. 다른 기기로 다시 시도해 주세요.",
       "hcef_init_fail": "HCE-F 초기 설정에 실패했습니다.\n앱을 종료한 뒤, NFC를 활성화하고 다시 실행해 주세요.",
       "card_remove": "\"{{cardName}}\" 카드를 삭제하시겠습니까?",
-      "card_number_change": "새 카드 번호를 생성하시겠습니까?\n저장한 뒤에는 이전 번호로 되돌릴 수 없습니다."
+      "card_number_change": "새 카드 번호를 생성하시겠습니까?\n저장한 뒤에는 이전 번호로 되돌릴 수 없습니다.",
+      "deactivate_failed": "카드 에뮬레이션을 정지하지 못했습니다. 다시 시도해 주세요"
     },
     "button": {
       "confirm": "확인",
@@ -24,12 +25,12 @@
     }
   },
   "main": {
-    "please_add_a_card": "카드를 추가해 주세요.",
-    "load_failed": "카드 목록을 불러오지 못했습니다."
+    "please_add_a_card": "카드를 추가해 주세요",
+    "load_failed": "카드 목록을 불러오지 못했습니다"
   },
   "notification": {
     "tagged_title": "카드가 인식되었습니다",
-    "tagged_body": "{{cardName}} 카드가 리더기에 인식되었습니다."
+    "tagged_body": "{{cardName}} 카드가 리더기에 인식되었습니다"
   },
   "card": {
     "touch_to_activate": "터치해서 활성화",

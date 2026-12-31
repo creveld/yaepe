@@ -28,6 +28,7 @@ import { getCards } from '../data/cards';
 import { ensureNotificationPermission } from '../modules/notifications';
 import { useActiveCard } from '../state/ActiveCardContext';
 import { SCREEN_PADDING, SPACING } from '../themes/spacing';
+import { FONT } from '../themes/font';
 import type { RootStackParams } from '../navigation/types';
 
 /** Diameter of the circular "add card" button. */
@@ -40,7 +41,7 @@ const BACKDROP_IMAGE_OPACITY = 0.5;
 /** Opacity of the theme-coloured layer that mutes the artwork underneath. */
 const BACKDROP_DIM_OPACITY = 0.5;
 /** How long the backdrop takes to fade in and out (milliseconds). */
-const BACKDROP_FADE_MS = 700;
+const BACKDROP_FADE_MS = 400;
 /** Length of the confirmation buzz when a card is activated (milliseconds). */
 const ACTIVATION_VIBRATION = 25;
 
@@ -58,7 +59,7 @@ const Centered = styled.View`
 
 const Message = styled.Text`
   font-size: 16px;
-  font-weight: 500;
+  font-family: ${FONT.medium};
   text-align: center;
   color: ${props => props.theme.colors.onSurfaceVariant};
 `;
@@ -114,22 +115,32 @@ const MainScreen = ({ navigation }: MainScreenProps) => {
 
   const hasCheckedHcef = useRef(false);
 
-  // Verify HCE-F support/enablement once, as early as possible.
+  // Verify HCE-F support/enablement once, as early as possible. The status is
+  // read live from the native side because the module constants are captured
+  // at app start and go stale when NFC is toggled afterwards.
   useEffect(() => {
     if (hasCheckedHcef.current) {
       return;
     }
     hasCheckedHcef.current = true;
 
-    if (!Hcef.support) {
-      Alert.alert(t('alert.title.error'), t('alert.body.hcef_not_support'), [
-        { text: t('alert.button.confirm') },
-      ]);
-    } else if (!Hcef.enabled) {
-      Alert.alert(t('alert.title.error'), t('alert.body.hcef_init_fail'), [
-        { text: t('alert.button.confirm') },
-      ]);
-    }
+    Hcef.getStatus()
+      .then(({ support, enabled }) => {
+        if (!support) {
+          Alert.alert(
+            t('alert.title.error'),
+            t('alert.body.hcef_not_support'),
+            [{ text: t('alert.button.confirm') }],
+          );
+        } else if (!enabled) {
+          Alert.alert(t('alert.title.error'), t('alert.body.hcef_init_fail'), [
+            { text: t('alert.button.confirm') },
+          ]);
+        }
+      })
+      .catch(() => {
+        // Status is best-effort; activation itself reports real failures.
+      });
   }, [t]);
 
   const cardsQuery = useQuery('cards', getCards);
@@ -154,8 +165,9 @@ const MainScreen = ({ navigation }: MainScreenProps) => {
 
       try {
         if (isActivating) {
-          // Ask early, but never hold up the activation on the system dialog.
-          ensureNotificationPermission();
+          // Resolve the notification permission before activating so the first
+          // "card was read" notification is not lost to the system dialog.
+          await ensureNotificationPermission();
         }
 
         await toggleActive(card.sid, card.name);
@@ -292,7 +304,10 @@ const MainScreen = ({ navigation }: MainScreenProps) => {
 const styles = StyleSheet.create({
   carouselArea: {
     flex: 1,
-    paddingVertical: SPACING.xl,
+    paddingTop: SPACING.xl,
+    // The floating add button owns the bottom strip; clipping the list above
+    // it keeps cards from ever sitting under the FAB.
+    marginBottom: FAB_SIZE + SCREEN_PADDING * 2,
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,

@@ -20,6 +20,11 @@ class A {
         if (arg11.length != 16) {
             throw RuntimeException("Invalid UID length")
         }
+        // The byte conversion below maps unknown characters to zero silently,
+        // so reject non-hex input here instead of producing a wrong ID.
+        if (arg11.any { it !in "0123456789abcdefABCDEF" }) {
+            throw IllegalArgumentException("SID must be a 16-character hex string")
+        }
         return when {
             arg11.toUpperCase().startsWith("E004") -> toKonamiID(arg11, 1.toByte())
             arg11.toUpperCase().startsWith("0") -> toKonamiID(arg11, 2.toByte())
@@ -78,7 +83,7 @@ class A {
         v3[15] = calculate_checksum(v3).toByte()
         val v1_1 = CharArray(v8)
         while (v0 < v8) {
-            v1_1[v0] = "0123456789ABCDEFGHJKLMNPRSTUWXYZ".get(v3[v0].toInt())
+            v1_1[v0] = validCharacters[v3[v0].toInt()]
             ++v0
         }
 
@@ -151,9 +156,10 @@ class A {
             if (card_type.toInt() == 1 && prefix == 0xE004 || card_type.toInt() == 2 && (prefix and 0xF000 == 0)) {
                 return E.a(bArr3)
             }
-            //throw RuntimeException("Decoding failed: Prefix ${prefix.toString(16)} does not match card type.")
-            return "" // Exceptions are slow, so return an empty string here instead
-            //throw new RuntimeException("Sanity check error, KONAMI ID does not decode to ICODE with NXP chip");
+            // Decoding sanity check failed. Exceptions are slow on this path,
+            // so an empty string is returned instead; callers treat it as an
+            // invalid KONAMI ID.
+            return ""
         }
         throw RuntimeException("Invalid Checksum")
     }

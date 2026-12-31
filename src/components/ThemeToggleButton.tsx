@@ -28,7 +28,7 @@ const ThemeToggleButton = ({
     >
       <FontAwesome5
         name={isDarkMode ? 'sun' : 'moon'}
-        size={20}
+        size={18}
         color={color}
       />
     </TouchableOpacity>

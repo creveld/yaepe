@@ -12,12 +12,16 @@ import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import { useTranslation } from 'react-i18next';
 
 import { SPACING } from '../themes/spacing';
+import { FONT } from '../themes/font';
 import type { Card } from '../types';
 
 /** Inset of the overlaid details from the card edges. */
 const CARD_INSET = SPACING.lg;
 /** Diameter of the corner controls (badge / edit button). */
 const CARD_CONTROL_SIZE = 32;
+/** Purple-tinted end of the default artwork gradient: a tone shift inside one
+ *  hue, so a card without custom art still carries the brand colour quietly. */
+const CARD_ART_TINT = '#392F52';
 
 interface CardFaceProps {
   card: Card;
@@ -68,17 +72,18 @@ const CardFace = ({
           resizeMode="cover"
         />
       ) : (
-        <View
-          style={[
-            styles.artwork,
-            styles.pattern,
-            { backgroundColor: theme.colors.cardVariant },
-          ]}
+        <LinearGradient
+          colors={[theme.colors.cardVariant, CARD_ART_TINT]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.artwork, styles.pattern]}
         >
-          <Text style={styles.patternText}>
-            {card.name.charAt(0).toUpperCase()}
-          </Text>
-        </View>
+          {card.name ? (
+            <Text style={styles.patternText}>
+              {card.name.charAt(0).toUpperCase()}
+            </Text>
+          ) : null}
+        </LinearGradient>
       )}
 
       {/* Dim layer so the overlaid details stay legible on any artwork. */}
@@ -105,8 +110,10 @@ const CardFace = ({
       ) : null}
 
       {badge ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
+        <View style={[styles.badge, { backgroundColor: theme.colors.accent }]}>
+          <Text style={[styles.badgeText, { color: theme.colors.onAccent }]}>
+            {badge}
+          </Text>
         </View>
       ) : null}
 
@@ -118,7 +125,7 @@ const CardFace = ({
           accessibilityRole="button"
           accessibilityLabel={t('card.edit')}
         >
-          <FontAwesome5 name="pen" size={15} color="#FFFFFF" />
+          <FontAwesome5 name="pen" size={16} color="#FFFFFF" />
         </TouchableOpacity>
       ) : null}
 
@@ -146,7 +153,7 @@ const CardFace = ({
           {onCopyUid ? (
             <FontAwesome5
               name="copy"
-              size={13}
+              size={16}
               color={theme.colors.onCardVariant}
               style={styles.copyIcon}
             />
@@ -184,8 +191,8 @@ const styles = StyleSheet.create({
   },
   patternText: {
     fontSize: 108,
-    fontWeight: '900',
-    color: 'rgba(255, 255, 255, 0.08)',
+    fontFamily: FONT.bold,
+    color: 'rgba(255, 255, 255, 0.1)',
   },
   info: {
     position: 'absolute',
@@ -197,7 +204,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 22,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
     letterSpacing: 0.4,
   },
   uidRow: {
@@ -209,12 +216,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 1,
     fontFamily: 'monospace',
+    fontVariant: ['tabular-nums'],
   },
   copyIcon: {
     paddingLeft: SPACING.sm,
   },
   hint: {
     fontSize: 12,
+    fontFamily: FONT.regular,
     marginTop: SPACING.sm,
   },
   badge: {
@@ -229,7 +238,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
     color: '#000000',
   },
   editButton: {

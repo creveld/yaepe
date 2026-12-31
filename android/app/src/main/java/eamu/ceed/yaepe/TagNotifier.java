@@ -40,6 +40,9 @@ final class TagNotifier {
         message = body;
         armed = title != null && message != null;
         armedAt = System.currentTimeMillis();
+        // A fresh activation must not be swallowed by the previous card's
+        // duplicate-notification window.
+        lastNotifiedAt = 0;
     }
 
     /** Stops notifying; used while the service is off (paused or disabled). */
@@ -52,6 +55,7 @@ final class TagNotifier {
         if (title != null && message != null) {
             armed = true;
             armedAt = System.currentTimeMillis();
+            lastNotifiedAt = 0;
         }
     }
 

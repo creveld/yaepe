@@ -14,7 +14,12 @@ import CardConv from '../modules/CardConv';
 export const useCardUid = (sid: string) => {
   const { t } = useTranslation();
 
-  const query = useQuery(['uid', sid], () => CardConv.convertSID(sid));
+  // The conversion is deterministic for a given SID, so cache the result and
+  // never refetch it while the app runs; scrolling the carousel back and
+  // forth would otherwise re-trigger native conversions.
+  const query = useQuery(['uid', sid], () => CardConv.convertSID(sid), {
+    staleTime: Infinity,
+  });
 
   const display = useMemo(() => {
     if (query.isError) {

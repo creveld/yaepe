@@ -14,7 +14,6 @@ import {
   ViewStyle,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Shadow } from 'react-native-shadow-2';
 import { useMutation, useQueryClient } from 'react-query';
 import styled, { useTheme } from 'styled-components/native';
 import { launchImageLibrary } from 'react-native-image-picker';
@@ -26,6 +25,7 @@ import { addCard, removeCard, updateCard } from '../data/cards';
 import { useCardUid } from '../hooks/useCardUid';
 import { CARD_ASPECT_RATIO } from '../components/cardLayout';
 import { SCREEN_PADDING, SPACING } from '../themes/spacing';
+import { FONT } from '../themes/font';
 import { useActiveCard } from '../state/ActiveCardContext';
 import type { Card as CardModel } from '../types';
 import type { RootStackParams } from '../navigation/types';
@@ -34,6 +34,9 @@ type CardEditScreenProps = NativeStackScreenProps<
   RootStackParams,
   'Add' | 'Edit'
 >;
+
+/** Control radius shared by every button on the screen. */
+const CONTROL_RADIUS = 12;
 
 const generateRandomCardNumber = () => {
   const randomChunk = () =>
@@ -52,24 +55,25 @@ const Container = styled.KeyboardAvoidingView`
 
 const FieldTitle = styled(Text)<{ focused: boolean }>`
   font-size: 14px;
-  font-weight: 600;
+  font-family: ${FONT.medium};
   color: ${props =>
     props.focused
-      ? props.theme.colors.primary
+      ? props.theme.colors.accent
       : props.theme.colors.onSurfaceVariant};
 `;
 
+/** Fixed-height underline: focus changes colour only, never layout. */
 const FieldBottomBorder = styled.View<{ focused: boolean }>`
-  padding-top: 2px;
+  height: 1px;
   background-color: ${props =>
     props.focused
-      ? props.theme.colors.primary
+      ? props.theme.colors.accent
       : props.theme.colors.outlineVariant};
-  height: ${props => (props.focused ? 2 : 1)}px;
 `;
 
 const StyledTextInput = styled.TextInput`
   font-size: 16px;
+  font-family: ${FONT.regular};
   padding-top: ${SPACING.xs}px;
   color: ${props =>
     props.editable !== false
@@ -79,12 +83,13 @@ const StyledTextInput = styled.TextInput`
 
 const ToggleTitle = styled.Text`
   font-size: 16px;
-  font-weight: 600;
+  font-family: ${FONT.medium};
   color: ${props => props.theme.colors.onSurface};
 `;
 
 const ToggleSubtitle = styled.Text`
   font-size: 13px;
+  font-family: ${FONT.regular};
   margin-top: ${SPACING.xs}px;
   color: ${props => props.theme.colors.onSurfaceVariant};
 `;
@@ -106,84 +111,60 @@ const Divider = styled.View`
   background-color: ${props => props.theme.colors.outlineVariant};
 `;
 
-const ButtonContainer = styled.TouchableOpacity<{
-  variant?: 'primary' | 'outline' | 'danger';
-}>`
+type ButtonVariant = 'filled' | 'secondary' | 'quiet';
+
+const ButtonTouch = styled.TouchableOpacity<{ $variant: ButtonVariant }>`
   height: 48px;
   justify-content: center;
   align-items: center;
-  border-radius: 24px;
+  border-width: 1px;
+  border-radius: ${CONTROL_RADIUS}px;
+  opacity: ${props => (props.disabled ? 0.4 : 1)};
   background-color: ${props =>
-    props.variant === 'outline' || props.variant === 'danger'
-      ? 'transparent'
-      : props.theme.colors.primary};
-  border-width: ${props =>
-    props.variant === 'outline' || props.variant === 'danger' ? 1 : 0}px;
-  border-color: ${props => {
-    if (props.variant === 'outline') {
-      return props.theme.colors.outline;
-    }
-    if (props.variant === 'danger') {
-      return props.theme.colors.error;
-    }
-    return 'transparent';
-  }};
+    props.$variant === 'filled'
+      ? props.theme.colors.primary
+      : props.$variant === 'secondary'
+      ? props.theme.colors.raised
+      : 'transparent'};
+  border-color: ${props =>
+    props.$variant === 'secondary'
+      ? props.theme.colors.outlineVariant
+      : 'transparent'};
 `;
 
-const ButtonText = styled.Text<{ variant?: 'primary' | 'outline' | 'danger' }>`
+const ButtonText = styled.Text<{ $variant: ButtonVariant }>`
   font-size: 16px;
-  font-weight: 600;
+  font-family: ${FONT.medium};
   color: ${props => {
-    if (props.variant === 'outline') {
-      return props.theme.colors.primary;
+    if (props.$variant === 'filled') {
+      return props.theme.colors.onPrimary;
     }
-    if (props.variant === 'danger') {
+    if (props.$variant === 'quiet') {
       return props.theme.colors.error;
     }
-    return props.theme.colors.onPrimary;
+    return props.theme.colors.onSurface;
   }};
 `;
 
 type ButtonProps = {
   text: string;
   containerStyle: ViewStyle;
-  variant?: 'primary' | 'outline' | 'danger';
+  /** filled = primary action, secondary = raised surface, quiet = text only */
+  variant?: ButtonVariant;
 } & TouchableOpacityProps;
 
 const Button = ({
   text,
   containerStyle,
-  variant,
+  variant = 'filled',
   ...touchableProps
-}: ButtonProps) => {
-  const content = (
-    <ButtonContainer
-      {...touchableProps}
-      style={[
-        styles.buttonBorderRadius,
-        touchableProps.disabled ? styles.buttonDisabled : undefined,
-      ]}
-      variant={variant}
-    >
-      <ButtonText variant={variant}>{text}</ButtonText>
-    </ButtonContainer>
-  );
-
-  // Material 3 outlined buttons are flat; only filled buttons are elevated.
-  if (variant && variant !== 'primary') {
-    return <View style={containerStyle}>{content}</View>;
-  }
-
-  return (
-    <Shadow
-      style={styles.buttonShadow}
-      containerStyle={containerStyle}
-      distance={4}
-    >
-      {content}
-    </Shadow>
-  );
-};
+}: ButtonProps) => (
+  <View style={containerStyle}>
+    <ButtonTouch $variant={variant} activeOpacity={0.8} {...touchableProps}>
+      <ButtonText $variant={variant}>{text}</ButtonText>
+    </ButtonTouch>
+  </View>
+);
 
 type TextFieldProps = TextInputProps & {
   title: string;
@@ -299,17 +280,43 @@ const CardEditScreen = (props: CardEditScreenProps) => {
   const [isChangeNumberDialogVisible, setChangeNumberDialogVisible] =
     useState(false);
 
+  // Persists only the new SID in edit mode, so the change survives even if
+  // the user leaves the screen without pressing Save.
+  const { mutate: changeCardNumber } = useMutation(
+    ({ index, sid }: { index: number; sid: string }) =>
+      updateCard(index, { ...(editParams?.card as CardModel), sid }),
+    {
+      onSuccess: () => queryClient.invalidateQueries('cards'),
+      onError: error => {
+        Alert.alert(
+          t('alert.title.error'),
+          error instanceof Error ? error.message : String(error),
+        );
+      },
+    },
+  );
+
   const confirmChangeCardNumber = useCallback(() => {
     setChangeNumberDialogVisible(false);
-    setCardNumber(generateRandomCardNumber());
-  }, []);
+    const sid = generateRandomCardNumber();
+    setCardNumber(sid);
+
+    if (editParams) {
+      changeCardNumber({ index: editParams.index, sid });
+    }
+  }, [changeCardNumber, editParams]);
 
   const { deactivate } = useActiveCard();
 
   const { mutate: deleteCard } = useMutation(
     async ({ index, sid }: { index: number; sid: string }) => {
-      // Stop emulating the card before it disappears from storage.
-      await deactivate(sid);
+      // Stop emulating the card before it disappears from storage. A failed
+      // stop must not be swallowed, otherwise a live service would outlive
+      // the card that was supposed to back it.
+      const stopped = await deactivate(sid);
+      if (!stopped) {
+        throw new Error(t('alert.body.deactivate_failed'));
+      }
       await removeCard(index);
     },
     {
@@ -385,34 +392,35 @@ const CardEditScreen = (props: CardEditScreenProps) => {
             disabled={!customImage}
             style={customImage ? undefined : styles.disabledControl}
             trackColor={{
-              false: theme.colors.outlineVariant,
-              true: theme.colors.primary,
+              false: theme.colors.raised,
+              true: theme.colors.accent,
             }}
             thumbColor={
-              showCustomDesign ? theme.colors.onPrimary : theme.colors.outline
+              showCustomDesign ? theme.colors.onAccent : theme.colors.outline
             }
-            ios_backgroundColor={theme.colors.outlineVariant}
+            ios_backgroundColor={theme.colors.raised}
           />
         </ToggleRow>
 
-        <View style={styles.customControlRow}>
+        <View style={styles.imageRow}>
           {customImage ? (
-            <View style={styles.buttonRow}>
+            <>
               <Button
-                variant="outline"
+                variant="secondary"
                 onPress={pickImage}
                 containerStyle={styles.flexButton}
                 text={t('card_edit.change_image')}
               />
               <Button
-                variant="outline"
+                variant="secondary"
                 onPress={removeCustomImage}
                 containerStyle={styles.flexButton}
                 text={t('card_edit.remove_image')}
               />
-            </View>
+            </>
           ) : (
             <Button
+              variant="secondary"
               onPress={pickImage}
               containerStyle={styles.fullWidth}
               text={t('card_edit.choose_image')}
@@ -420,7 +428,7 @@ const CardEditScreen = (props: CardEditScreenProps) => {
           )}
         </View>
 
-        <View style={styles.fieldItemContainer}>
+        <View style={styles.fieldGroup}>
           <TextField
             title={t('card_edit.card_name')}
             value={cardName}
@@ -428,14 +436,16 @@ const CardEditScreen = (props: CardEditScreenProps) => {
           />
         </View>
 
-        <View style={styles.fieldItemContainer}>
+        {/* Number field and its change button are one group. */}
+        <View style={styles.fieldGroup}>
           <TextField
             title={t('card_edit.card_number')}
             value={styledUid}
             editable={false}
           />
           <Button
-            containerStyle={styles.cardNumberChangeButton}
+            variant="secondary"
+            containerStyle={styles.numberChangeButton}
             onPress={() => setChangeNumberDialogVisible(true)}
             disabled={!isUidReady}
             text={t('card_edit.change_card_number')}
@@ -445,17 +455,16 @@ const CardEditScreen = (props: CardEditScreenProps) => {
         <Divider />
 
         <Button
+          containerStyle={styles.saveButton}
           onPress={save}
           disabled={!cardName.trim()}
-          containerStyle={styles.saveButton}
           text={t('card_edit.save')}
         />
-
         {isEditMode ? (
           <Button
-            variant="danger"
-            onPress={() => setDeleteDialogVisible(true)}
+            variant="quiet"
             containerStyle={styles.deleteButton}
+            onPress={() => setDeleteDialogVisible(true)}
             text={t('card_edit.delete_card')}
           />
         ) : null}
@@ -498,12 +507,10 @@ const styles = StyleSheet.create({
     aspectRatio: CARD_ASPECT_RATIO,
     marginBottom: SPACING.xxl,
   },
-  customControlRow: {
-    marginBottom: SPACING.xxl,
-  },
-  buttonRow: {
+  imageRow: {
     flexDirection: 'row',
     gap: SPACING.md,
+    marginBottom: SPACING.xxl,
   },
   flexButton: {
     flex: 1,
@@ -514,26 +521,17 @@ const styles = StyleSheet.create({
   disabledControl: {
     opacity: 0.5,
   },
-  fieldItemContainer: {
+  fieldGroup: {
     marginBottom: SPACING.xxl,
   },
-  buttonShadow: {
-    width: '100%',
-  },
-  buttonBorderRadius: {
-    borderRadius: 24,
-  },
-  buttonDisabled: {
-    opacity: 0.4,
+  numberChangeButton: {
+    marginTop: SPACING.md,
   },
   saveButton: {
     marginTop: SPACING.xl,
   },
   deleteButton: {
-    marginTop: SPACING.md,
-  },
-  cardNumberChangeButton: {
-    marginTop: SPACING.lg,
+    marginTop: SPACING.sm,
   },
 });
 

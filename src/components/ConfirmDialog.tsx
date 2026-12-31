@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'styled-components/native';
 
 import { SPACING } from '../themes/spacing';
+import { FONT } from '../themes/font';
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -57,7 +58,6 @@ const ConfirmDialog = ({
           >
             {message}
           </Text>
-
           <View style={styles.actions}>
             <TouchableOpacity
               style={styles.actionButton}
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   dialog: {
     width: '100%',
     maxWidth: 360,
-    borderRadius: 28,
+    borderRadius: 20,
     padding: SPACING.xl,
     elevation: 24,
     shadowColor: '#000',
@@ -119,30 +119,31 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: '600',
+    fontFamily: FONT.semibold,
   },
   message: {
     fontSize: 14,
     lineHeight: 20,
+    fontFamily: FONT.regular,
     marginTop: SPACING.lg,
   },
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     marginTop: SPACING.xl,
-    // Cancels the text button padding so the labels line up with the dialog
-    // content edge, as Material 3 does.
-    marginBottom: -SPACING.md,
+    // The action buttons carry their own padding; cancelling it here keeps the
+    // labels on the same edges as the title and message above.
     marginRight: -SPACING.md,
+    marginBottom: -SPACING.sm,
   },
   actionButton: {
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
     marginLeft: SPACING.sm,
   },
   actionLabel: {
     fontSize: 15,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
   },
 });
 

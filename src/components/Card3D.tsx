@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from 'styled-components/native';
 import { useTranslation } from 'react-i18next';
 
@@ -45,6 +45,27 @@ const Card3D = ({
   const theme = useTheme();
   const { display } = useCardUid(card.sid);
 
+  // One-shot pop when the card becomes active; never loops.
+  const pop = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!isActive) {
+      return;
+    }
+    pop.setValue(1);
+    Animated.sequence([
+      Animated.timing(pop, {
+        toValue: 1.02,
+        duration: 120,
+        useNativeDriver: true,
+      }),
+      Animated.timing(pop, {
+        toValue: 1,
+        duration: 160,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [isActive, pop]);
+
   const clamped = clamp(offset, -MAX_VISIBLE_OFFSET, MAX_VISIBLE_OFFSET);
   const absOffset = Math.abs(clamped);
 
@@ -59,10 +80,11 @@ const Card3D = ({
     { perspective: 1000 },
     { rotateX: `${-clamped * TILT_PER_STEP}deg` },
     { scale },
+    { scale: pop },
   ];
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.container,
         { width, height, opacity, transform, zIndex: 10 - absOffset },
@@ -94,7 +116,7 @@ const Card3D = ({
           onEditPress={isCenter && onEdit ? () => onEdit(index) : undefined}
         />
       </TouchableOpacity>
-    </View>
+    </Animated.View>
   );
 };
 
@@ -108,11 +130,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowRadius: 20,
-    shadowOpacity: 0.3,
-    elevation: 16,
   },
 });
 

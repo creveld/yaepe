@@ -47,6 +47,12 @@ declare module 'styled-components/native' {
       onCardVariant: string;
 
       disabled: string;
+
+      /** Single accent taken from the app icon; used rarely. */
+      accent: string;
+      onAccent: string;
+      /** Raised surface for controls such as an off switch track. */
+      raised: string;
     };
     elevation: {
       level0: string;

@@ -15,7 +15,7 @@ export const CARD_ASPECT_RATIO = 85.6 / 53.98;
 export const CARD_GAP = 20;
 
 /** Corner radius of a card surface. */
-export const CARD_RADIUS = 20;
+export const CARD_RADIUS = 16;
 
 /**
  * Card size derived from the current window width, so a card always spans the

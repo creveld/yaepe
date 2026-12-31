@@ -9,6 +9,7 @@ export interface TagNotification {
 interface NativeHcefModule {
   support?: boolean;
   enabled?: boolean;
+  getStatus?: () => Promise<{ support: boolean; enabled: boolean }>;
   enableService: (
     sid: string,
     title: string | null,
@@ -23,6 +24,12 @@ interface HcefModule {
   /** Starts emulating `sid`; optionally notifies when a reader reads it. */
   enableService: (sid: string, notification?: TagNotification) => Promise<true>;
   disableService: () => Promise<true>;
+  /**
+   * Live HCE-F status from the native side. The static `support`/`enabled`
+   * constants are captured once at module load, so they go stale when NFC is
+   * toggled while the app is running; this reflects the current state.
+   */
+  getStatus: () => Promise<{ support: boolean; enabled: boolean }>;
 }
 
 const nativeModule = NativeModules.Hcef as NativeHcefModule | undefined;
@@ -47,6 +54,13 @@ const Hcef: HcefModule = {
       : unavailable(),
   disableService: () =>
     nativeModule ? nativeModule.disableService() : unavailable(),
+  getStatus: () =>
+    nativeModule?.getStatus
+      ? nativeModule.getStatus()
+      : Promise.resolve({
+          support: nativeModule?.support ?? false,
+          enabled: nativeModule?.enabled ?? false,
+        }),
 };
 
 export default Hcef;

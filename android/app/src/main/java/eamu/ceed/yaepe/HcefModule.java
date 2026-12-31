@@ -7,11 +7,13 @@ import android.nfc.NfcAdapter;
 import android.nfc.cardemulation.NfcFCardEmulation;
 import android.util.Log;
 
+import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.LifecycleEventListener;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.WritableMap;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +26,7 @@ public class HcefModule extends ReactContextBaseJavaModule implements LifecycleE
     private static final Pattern NFCID2_PATTERN = Pattern.compile("^[0-9A-Fa-f]{16}$");
 
     private final ReactApplicationContext reactContext;
-    private final boolean isHceFSupport;
+    private boolean isHceFSupport;
     private boolean isHceFEnabled = false;
     private boolean nowUsing = false;
     private NfcAdapter nfcAdapter;
@@ -35,22 +37,35 @@ public class HcefModule extends ReactContextBaseJavaModule implements LifecycleE
         super(context);
         this.reactContext = context;
         this.reactContext.addLifecycleEventListener(this);
+        refreshStatus();
+    }
 
-        PackageManager manager = context.getPackageManager();
-        if (!manager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION_NFCF)) {
-            this.isHceFSupport = false;
+    /**
+     * (Re)detects the NFC adapter and registers the system code. Called from
+     * the constructor and again lazily before every service call, so enabling
+     * NFC while the app is running does not require a restart.
+     */
+    private void refreshStatus() {
+        PackageManager manager = reactContext.getPackageManager();
+        this.isHceFSupport =
+                manager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION_NFCF);
+        if (!this.isHceFSupport) {
             return;
         }
-        this.isHceFSupport = true;
 
-        nfcAdapter = NfcAdapter.getDefaultAdapter(context);
-        if (nfcAdapter != null && nfcAdapter.isEnabled()) {
-            nfcFCardEmulation = NfcFCardEmulation.getInstance(nfcAdapter);
-            componentName = new ComponentName(context.getPackageName(), SERVICE_CLASS);
-            if (nfcFCardEmulation != null) {
-                isHceFEnabled =
-                        nfcFCardEmulation.registerSystemCodeForService(componentName, SYSTEM_CODE);
-            }
+        this.nfcAdapter = NfcAdapter.getDefaultAdapter(reactContext);
+        if (nfcAdapter == null || !nfcAdapter.isEnabled()) {
+            nfcFCardEmulation = null;
+            componentName = null;
+            isHceFEnabled = false;
+            return;
+        }
+
+        nfcFCardEmulation = NfcFCardEmulation.getInstance(nfcAdapter);
+        componentName = new ComponentName(reactContext.getPackageName(), SERVICE_CLASS);
+        if (nfcFCardEmulation != null) {
+            isHceFEnabled =
+                    nfcFCardEmulation.registerSystemCodeForService(componentName, SYSTEM_CODE);
         }
     }
 
@@ -67,8 +82,21 @@ public class HcefModule extends ReactContextBaseJavaModule implements LifecycleE
         return constants;
     }
 
+    /** Live status for the JS side; the constants above are captured at load time. */
+    @ReactMethod
+    void getStatus(Promise promise) {
+        WritableMap map = Arguments.createMap();
+        map.putBoolean("support", isHceFSupport);
+        map.putBoolean("enabled", isHceFEnabled && nfcFCardEmulation != null);
+        promise.resolve(map);
+    }
+
     @ReactMethod
     void enableService(String sid, String notificationTitle, String notificationMessage, Promise promise) {
+        if (nfcFCardEmulation == null || componentName == null) {
+            // NFC may have been enabled after the app started; try again.
+            refreshStatus();
+        }
         if (nfcFCardEmulation == null || componentName == null) {
             promise.reject("NULL_ERROR", "nfcFCardEmulation or componentName is null");
             return;
@@ -108,6 +136,9 @@ public class HcefModule extends ReactContextBaseJavaModule implements LifecycleE
     @ReactMethod
     void disableService(Promise promise) {
         if (nfcFCardEmulation == null || componentName == null) {
+            refreshStatus();
+        }
+        if (nfcFCardEmulation == null || componentName == null) {
             promise.reject("NULL_ERROR", "nfcFCardEmulation or componentName is null");
             return;
         }
@@ -124,6 +155,8 @@ public class HcefModule extends ReactContextBaseJavaModule implements LifecycleE
 
         try {
             if (!nfcFCardEmulation.disableService(activity)) {
+                // The service may still be running; keep notifying about it.
+                TagNotifier.resume();
                 promise.reject("DISABLE_FAIL", "disableService returned false");
                 return;
             }
@@ -132,6 +165,7 @@ public class HcefModule extends ReactContextBaseJavaModule implements LifecycleE
             promise.resolve(true);
         } catch (Exception e) {
             Log.e(TAG, "disableService failed", e);
+            TagNotifier.resume();
             promise.reject("DISABLE_ERROR", e);
         }
     }

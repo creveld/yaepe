@@ -1,0 +1,30 @@
+<!-- 어댑티브 아이콘 전경 소스: 108dp 캔버스, 콘텐츠만(배경 투명).
+     로고 좌표(512)를 안전영역에 맞게 축소·중앙 정렬한 변환을 담는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <clipPath id="cardShape">
+      <rect x="88" y="176" width="336" height="212" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <!-- 로고와 동일한 정렬: 카드+파동 조합의 바운딩 박스 중심(로고 좌표계에서 (256,256))을
+       캔버스 중앙 (54,54)에 놓는다. 스케일은 안전영역(반경 33dp) 안에 콘텐츠가
+       들어가도록 보수적으로 잡는다 — 원형/스퀴어 마스크에서 끝이 잘리지 않게. -->
+  <g transform="translate(54 54) scale(0.132) translate(-256 -256)">
+    <g transform="translate(-21 15)">
+      <!-- 태그되는 카드: 기울인 오프화이트 실루엣 + 상단 보라 띠 -->
+      <g transform="rotate(-12 256 268)">
+        <rect x="88" y="176" width="336" height="212" rx="28" fill="#F5F4F0"/>
+        <g clip-path="url(#cardShape)">
+          <rect x="88" y="212" width="336" height="28" fill="#8B5CF6"/>
+        </g>
+      </g>
+
+      <!-- 시그니처: 카드 우상단 모서리에서 방출되는 태그 파동 2개 -->
+      <g fill="none" stroke="#8B5CF6" stroke-linecap="round">
+        <path d="M398 109 A34 34 0 0 1 435 146" stroke-width="20"/>
+        <path d="M395 71 A72 72 0 0 1 473 149" stroke-width="18" opacity="0.85"/>
+      </g>
+    </g>
+  </g>
+</svg>

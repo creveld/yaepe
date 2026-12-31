@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   FlatList,
   ListRenderItem,
@@ -45,8 +51,17 @@ const CardCarousel = ({
   const centerRef = useRef(centerIndex);
   centerRef.current = centerIndex;
 
+  // Deleting a card can leave `centerIndex` pointing past the end for one
+  // render before the parent clamps it; derive a safe index so no frame ever
+  // renders without a centred (and therefore interactive) card.
+  const safeCenterIndex =
+    cards.length === 0 ? 0 : Math.min(centerIndex, cards.length - 1);
+
   // Scroll offsets that centre each card in the viewport.
-  const snapOffsets = cards.map((_card, index) => index * interval);
+  const snapOffsets = useMemo(
+    () => cards.map((_card, index) => index * interval),
+    [cards, interval],
+  );
 
   useEffect(() => {
     if (viewportHeight <= 0) {
@@ -79,8 +94,8 @@ const CardCarousel = ({
       <Card3D
         card={item}
         index={index}
-        offset={index - centerIndex}
-        isCenter={index === centerIndex}
+        offset={index - safeCenterIndex}
+        isCenter={index === safeCenterIndex}
         isActive={item.sid === activeSid}
         width={cardWidth}
         height={cardHeight}
@@ -88,7 +103,7 @@ const CardCarousel = ({
         onEdit={onEdit}
       />
     ),
-    [activeSid, cardWidth, cardHeight, centerIndex, onEdit, onPress],
+    [activeSid, cardWidth, cardHeight, safeCenterIndex, onEdit, onPress],
   );
 
   const renderSeparator = useCallback(
@@ -108,7 +123,7 @@ const CardCarousel = ({
           ref={listRef}
           data={cards}
           renderItem={renderItem}
-          keyExtractor={(_item, index) => String(index)}
+          keyExtractor={item => item.sid}
           extraData={[centerIndex, activeSid]}
           ItemSeparatorComponent={renderSeparator}
           showsVerticalScrollIndicator={false}
